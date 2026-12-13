@@ -5,15 +5,21 @@ import type { Theme } from "@/lib/wish";
 type P = { x: number; y: number; r?: number; s?: number; vx?: number; vy?: number; l?: number; h?: number };
 
 /** Falling snow for Christmas, fireworks for New Year. `intense` speeds it up once the gift is opened. */
-export default function Fx({ theme, intense = false }: { theme: Theme; intense?: boolean }) {
+export default function Fx({ theme, color = "#ffffff", intense = false, finale = false }: { theme: Theme; color?: string; intense?: boolean; finale?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const intenseRef = useRef(intense);
+  const finaleRef = useRef(finale);
+  useEffect(() => {
+    finaleRef.current = finale;
+  }, [finale]);
 
   useEffect(() => {
     intenseRef.current = intense;
   }, [intense]);
 
   useEffect(() => {
+    // Respect "reduce motion": no moving snow or fireworks.
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const cv = ref.current!;
     const cx = cv.getContext("2d")!;
     const size = () => {
@@ -32,7 +38,8 @@ export default function Fx({ theme, intense = false }: { theme: Theme; intense?:
     const loop = () => {
       cx.clearRect(0, 0, cv.width, cv.height);
       if (theme === "xmas") {
-        cx.fillStyle = "rgba(255,255,255,.85)";
+        cx.fillStyle = color;
+        cx.globalAlpha = 0.85;
         for (const p of parts) {
           p.y += p.s! * (intenseRef.current ? 2 : 1);
           p.x += Math.sin(p.y / 40) * 0.5;
@@ -45,7 +52,8 @@ export default function Fx({ theme, intense = false }: { theme: Theme; intense?:
           cx.fill();
         }
       } else {
-        if (Math.random() < (intenseRef.current ? 0.08 : 0.03)) {
+        cx.globalAlpha = 1;
+        if (Math.random() < (finaleRef.current ? 0.3 : intenseRef.current ? 0.08 : 0.03)) {
           const x = Math.random() * cv.width;
           const y = cv.height * (0.15 + Math.random() * 0.4);
           const h = Math.random() * 360;
@@ -71,7 +79,7 @@ export default function Fx({ theme, intense = false }: { theme: Theme; intense?:
       cancelAnimationFrame(raf);
       removeEventListener("resize", size);
     };
-  }, [theme]);
+  }, [theme, color]);
 
   return <canvas ref={ref} className="fx" aria-hidden />;
 }

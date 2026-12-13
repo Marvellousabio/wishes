@@ -6,7 +6,7 @@ import OpenWish from "./OpenWish";
 type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const w = decodeWish((await params).id);
+  const w = await decodeWish((await params).id);
   if (!w) return {};
   const title = `🎁 ${w.to}, you've received a ${occasion(w.t)} wish${w.from ? ` from ${w.from}` : ""}!`;
   return {
@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function WishPage({ params }: Props) {
-  const w = decodeWish((await params).id);
+  const w = await decodeWish((await params).id);
   if (!w) notFound();
   return <OpenWish wish={w} />;
 }

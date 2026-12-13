@@ -1,39 +1,43 @@
 "use client";
 import { useEffect, useState } from "react";
+import { track } from "@vercel/analytics";
 import Fx from "@/components/Fx";
-import { encodeWish, occasion, SUGGESTIONS, type Theme } from "@/lib/wish";
+import { encodeWish, occasion, pageStyle, seasonTheme, STYLES, SUGGESTIONS, type Theme } from "@/lib/wish";
 
-// From Dec 27 through January, default to New Year.
-const seasonTheme = (): Theme => {
-  const d = new Date();
-  return d.getMonth() === 0 || (d.getMonth() === 11 && d.getDate() >= 27) ? "ny" : "xmas";
-};
 const isSuggestion = (m: string) => Object.values(SUGGESTIONS).flat().includes(m);
 
 export default function CreateWish() {
   const [theme, setTheme] = useState<Theme>("xmas");
   const [to, setTo] = useState("");
   const [from, setFrom] = useState("");
+  const [style, setStyle] = useState(0);
   const [msg, setMsg] = useState(SUGGESTIONS.xmas[0]);
   const [link, setLink] = useState("");
   const [copied, setCopied] = useState(false);
 
   function pick(t: Theme) {
     setTheme(t);
+    setStyle(0);
     setMsg((m) => (!m || isSuggestion(m) ? SUGGESTIONS[t][0] : m));
   }
 
   useEffect(() => {
-    const t = seasonTheme();
+    // "Send one back" arrives as /?to=…&from=…&t=…
+    const q = new URLSearchParams(location.search);
+    const qt = q.get("t");
+    const t = qt === "ny" || qt === "xmas" ? qt : seasonTheme();
     if (t !== "xmas") pick(t);
+    if (q.get("to")) setTo(q.get("to")!.slice(0, 40));
+    if (q.get("from")) setFrom(q.get("from")!.slice(0, 40));
   }, []);
 
-  function create() {
+  async function create() {
     if (!to.trim()) {
       document.getElementById("to")?.focus();
       return;
     }
-    setLink(`${location.origin}/w/${encodeWish({ t: theme, to: to.trim(), from: from.trim(), m: msg.trim() })}`);
+    setLink(`${location.origin}/w/${await encodeWish({ t: theme, to: to.trim(), from: from.trim(), m: msg.trim(), ...(style ? { s: style } : {}) })}`);
+    track("create", { theme, style });
     setCopied(false);
     setTimeout(() => document.getElementById("share")?.scrollIntoView({ behavior: "smooth" }), 50);
   }
@@ -42,16 +46,26 @@ export default function CreateWish() {
     try {
       await navigator.clipboard.writeText(link);
       setCopied(true);
+      track("copy_link");
     } catch {
       prompt("Copy this link:", link);
     }
   }
 
+  async function nativeShare() {
+    try {
+      await navigator.share({ title: `A ${occasion(theme)} wish for ${to.trim()}`, text: waText.replace(link, "").trim(), url: link });
+      track("share_native");
+    } catch {}
+  }
+  const [canShare, setCanShare] = useState(false);
+  useEffect(() => setCanShare(typeof navigator.share === "function"), []);
+
   const waText = `🎁 ${to.trim()}, I sent you a special ${occasion(theme)} wish! Tap to open 👉 ${link}`;
 
   return (
-    <div className={theme}>
-      <Fx theme={theme} />
+    <div style={pageStyle({ t: theme, s: style })}>
+      <Fx theme={theme} color={STYLES[theme][style].dot} />
       <main>
         <h1>Send a wish they&apos;ll remember ✨</h1>
         <p className="sub">Personal, animated, free. Share it on WhatsApp in 10 seconds.</p>
@@ -61,6 +75,21 @@ export default function CreateWish() {
           <div className="themes">
             <button className={theme === "xmas" ? "on" : ""} onClick={() => pick("xmas")}>🎄 Christmas</button>
             <button className={theme === "ny" ? "on" : ""} onClick={() => pick("ny")}>🎆 New Year</button>
+          </div>
+
+          <label>Style</label>
+          <div className="swatches">
+            {STYLES[theme].map((st, i) => (
+              <button
+                key={st.name}
+                type="button"
+                className={style === i ? "on" : ""}
+                onClick={() => setStyle(i)}
+                style={{ background: `linear-gradient(135deg, ${st.top}, ${st.bottom})`, color: st.accent }}
+              >
+                {st.name}
+              </button>
+            ))}
           </div>
 
           <label htmlFor="to">Their name</label>
@@ -83,8 +112,12 @@ export default function CreateWish() {
         {link && (
           <div id="share" className="card" style={{ marginTop: 16 }}>
             <p style={{ textAlign: "center" }}>Your wish is ready! 🎉</p>
-            <a className="btn wa" href={`https://wa.me/?text=${encodeURIComponent(waText)}`} target="_blank" rel="noopener">
+            <a className="btn wa" href={`https://wa.me/?text=${encodeURIComponent(waText)}`} target="_blank" rel="noopener" onClick={() => track("share_whatsapp")}>
               Send on WhatsApp
+            </a>
+            {canShare && <button className="btn ghost" onClick={nativeShare}>Share another way…</button>}
+            <a className="btn ghost" href={`${link}/card`} download="wish.png" onClick={() => track("download_card")}>
+              Save image for Status
             </a>
             <button className="btn ghost" onClick={copy}>{copied ? "Copied ✓" : "Copy link"}</button>
             <a className="btn ghost" href={link} target="_blank" rel="noopener">Preview</a>

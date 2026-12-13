@@ -2,9 +2,7 @@
 :root { --gold: #f5c542; --ink: #fff8ec; }
 body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; min-height: 100vh; color: var(--ink); background: #07150e; overflow-x: hidden; }
 
-.xmas, .ny { min-height: 100vh; }
-.xmas { background: radial-gradient(circle at 50% 0%, #1d3b2a, #07150e 70%); }
-.ny { background: radial-gradient(circle at 50% 0%, #1b1f4a, #05061a 70%); }
+.page { min-height: 100vh; background: radial-gradient(circle at 50% 0%, #1d3b2a, #07150e 70%); }
 .fx { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
 
 main { position: relative; z-index: 1; max-width: 460px; margin: 0 auto; padding: 28px 20px 60px; }
@@ -19,6 +17,9 @@ textarea { min-height: 90px; resize: vertical; }
 .themes { display: flex; gap: 10px; }
 .themes button { flex: 1; padding: 12px; border-radius: 10px; border: 2px solid transparent; background: rgba(0,0,0,.3); color: var(--ink); font-size: 1rem; cursor: pointer; }
 .themes button.on { border-color: var(--gold); }
+.swatches { display: flex; gap: 8px; }
+.swatches button { flex: 1; padding: 14px 4px; border-radius: 10px; border: 2px solid rgba(255,255,255,.15); font: 600 .85rem inherit; font-family: inherit; cursor: pointer; }
+.swatches button.on { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(255,255,255,.15); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .chips button { font-size: .78rem; padding: 6px 10px; border-radius: 99px; border: 0; background: rgba(245,197,66,.15); color: var(--ink); cursor: pointer; font-family: inherit; }
 
@@ -29,12 +30,29 @@ textarea { min-height: 90px; resize: vertical; }
 
 .gift { display: block; margin: 60px auto 10px; font-size: 6rem; background: none; border: 0; cursor: pointer; animation: bob 1.6s ease-in-out infinite; }
 @keyframes bob { 50% { transform: translateY(-12px) rotate(-4deg); } }
+.gift.shake { animation: shake .45s linear both; }
+.gift.burst { animation: burst .35s ease-in both; }
+@keyframes shake { 20%,60% { transform: rotate(-14deg) scale(1.05); } 40%,80% { transform: rotate(14deg) scale(1.1); } }
+@keyframes burst { to { transform: scale(2.4); opacity: 0; } }
+.sound { position: fixed; top: 14px; right: 14px; z-index: 2; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.25); color: var(--ink); border-radius: 99px; padding: 8px 12px; font-size: 1rem; cursor: pointer; }
 .greet { margin-top: 40px; }
 .to { font-family: Georgia, serif; font-size: 2.4rem; color: var(--gold); text-align: center; margin: 10px 0; }
 .msg { font-size: 1.2rem; line-height: 1.6; text-align: center; white-space: pre-wrap; margin: 16px 0; }
 .from { text-align: center; font-style: italic; opacity: .85; }
 .reveal { animation: pop .8s cubic-bezier(.2,1.4,.4,1) both; }
 @keyframes pop { from { opacity: 0; transform: scale(.6); } }
+
+.msg.reveal { animation-delay: .25s; }
+.from.reveal { animation-delay: .5s; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+.countdown { text-align: center; margin: 4px 0 8px; }
+.countdown p { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; opacity: .7; }
+.countdown div { display: flex; justify-content: center; gap: 10px; margin-top: 6px; }
+.countdown span { display: flex; flex-direction: column; align-items: center; min-width: 54px; padding: 6px 4px; border-radius: 10px; background: rgba(255,255,255,.08); font-size: .7rem; opacity: .9; }
+.countdown b { font-size: 1.5rem; color: var(--gold); font-variant-numeric: tabular-nums; }
 
 .ad { margin-top: 28px; min-height: 60px; }
 footer { text-align: center; font-size: .75rem; opacity: .5; margin-top: 30px; }

@@ -1,0 +1,77 @@
+"use client";
+import { useEffect, useRef } from "react";
+import type { Theme } from "@/lib/wish";
+
+type P = { x: number; y: number; r?: number; s?: number; vx?: number; vy?: number; l?: number; h?: number };
+
+/** Falling snow for Christmas, fireworks for New Year. `intense` speeds it up once the gift is opened. */
+export default function Fx({ theme, intense = false }: { theme: Theme; intense?: boolean }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const intenseRef = useRef(intense);
+
+  useEffect(() => {
+    intenseRef.current = intense;
+  }, [intense]);
+
+  useEffect(() => {
+    const cv = ref.current!;
+    const cx = cv.getContext("2d")!;
+    const size = () => {
+      cv.width = innerWidth;
+      cv.height = innerHeight;
+    };
+    size();
+    addEventListener("resize", size);
+
+    let parts: P[] = [];
+    if (theme === "xmas")
+      for (let i = 0; i < 90; i++)
+        parts.push({ x: Math.random() * cv.width, y: Math.random() * cv.height, r: 1 + Math.random() * 3, s: 0.5 + Math.random() * 1.5 });
+
+    let raf = 0;
+    const loop = () => {
+      cx.clearRect(0, 0, cv.width, cv.height);
+      if (theme === "xmas") {
+        cx.fillStyle = "rgba(255,255,255,.85)";
+        for (const p of parts) {
+          p.y += p.s! * (intenseRef.current ? 2 : 1);
+          p.x += Math.sin(p.y / 40) * 0.5;
+          if (p.y > cv.height) {
+            p.y = -5;
+            p.x = Math.random() * cv.width;
+          }
+          cx.beginPath();
+          cx.arc(p.x, p.y, p.r!, 0, 7);
+          cx.fill();
+        }
+      } else {
+        if (Math.random() < (intenseRef.current ? 0.08 : 0.03)) {
+          const x = Math.random() * cv.width;
+          const y = cv.height * (0.15 + Math.random() * 0.4);
+          const h = Math.random() * 360;
+          for (let i = 0; i < 60; i++) {
+            const a = Math.random() * 6.28;
+            const v = 1 + Math.random() * 4;
+            parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 60, h });
+          }
+        }
+        parts = parts.filter((p) => p.l!-- > 0);
+        for (const p of parts) {
+          p.x += p.vx!;
+          p.y += p.vy!;
+          p.vy! += 0.04;
+          cx.fillStyle = `hsla(${p.h},100%,65%,${p.l! / 60})`;
+          cx.fillRect(p.x, p.y, 2.5, 2.5);
+        }
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    loop();
+    return () => {
+      cancelAnimationFrame(raf);
+      removeEventListener("resize", size);
+    };
+  }, [theme]);
+
+  return <canvas ref={ref} className="fx" aria-hidden />;
+}

@@ -26,7 +26,7 @@ export default function MediaPicker({ items, setItems }: Props) {
       setItems((xs) => [...xs, item]);
       uploadFile(file, file.name, (pct) => update(key, { pct }))
         .then((url) => update(key, { url, pct: undefined }))
-        .catch(() => update(key, { error: "Upload failed — remove and try again", pct: undefined }));
+        .catch((e) => update(key, { error: `${(e as Error).message} Remove it and try again.`, pct: undefined }));
     }
   }
 

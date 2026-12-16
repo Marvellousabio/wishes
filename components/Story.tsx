@@ -1,5 +1,5 @@
 "use client";
-import { greeting, type Wish } from "@/lib/wish";
+import { cdn, greeting, type Wish } from "@/lib/wish";
 
 type Props = { wish: Wish; year: number | null; sound: boolean; children: React.ReactNode };
 
@@ -15,7 +15,7 @@ export default function Story({ wish, year, sound, children }: Props) {
       {(wish.media ?? []).map((m, i) => (
         <figure key={i} className="reveal">
           {m.kind === "image" ? (
-            <img src={m.url} alt={m.caption || ""} loading={i > 1 ? "lazy" : undefined} />
+            <img src={cdn(m.url, "w_1200")} alt={m.caption || ""} loading={i > 1 ? "lazy" : undefined} />
           ) : (
             <video src={m.url} controls playsInline muted={sound} preload="metadata" />
           )}

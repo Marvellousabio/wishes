@@ -84,11 +84,30 @@ export async function encodeWish(w: Wish) {
 /** Links stored on the server start with this; the rest of the id is random. */
 export const RICH = "r";
 
-/** Only files uploaded to our own Blob store may appear in a wish. */
+/** Your Cloudinary cloud name; uploads and stored wishes live there. */
+export const CLOUD = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME ?? "";
+
+/**
+ * A resized, auto-compressed version of an uploaded image, e.g. cdn(url, "w_1080").
+ * Saves bandwidth (and Cloudinary credits) and loads faster on phones. Other URLs pass through unchanged.
+ */
+export const cdn = (url: string, size: string, format = "f_auto") =>
+  url.includes("/image/upload/")
+    ? url.replace("/image/upload/", `/image/upload/${size}${size.includes("c_") ? "" : ",c_limit"},${format},q_auto/`)
+    : url;
+
+/** Only files uploaded to our own Cloudinary account may appear in a wish. */
 export const isOurUpload = (u: unknown): u is string => {
   try {
     const url = new URL(String(u));
-    return url.protocol === "https:" && url.hostname.endsWith(".public.blob.vercel-storage.com");
+    return (
+      !!CLOUD &&
+      url.protocol === "https:" &&
+      url.hostname === "res.cloudinary.com" &&
+      url.pathname.startsWith(`/${CLOUD}/`) &&
+      url.pathname.includes("/upload/") &&
+      url.pathname.includes("/uploads/")
+    );
   } catch {
     return false;
   }

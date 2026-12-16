@@ -1,9 +1,10 @@
-import Anthropic from "@anthropic-ai/sdk";
+import { ApiError, GoogleGenAI, Type } from "@google/genai";
 import { NextResponse } from "next/server";
 import { templateWishes, type About } from "@/lib/templates";
 import { occasion, THEMES, type Theme } from "@/lib/wish";
 
-const client = new Anthropic();
+// GEMINI_MODEL lets you switch models without a code change.
+const MODEL = process.env.GEMINI_MODEL || "gemini-flash-latest";
 const clip = (v: unknown, n = 200) => String(v ?? "").slice(0, n).trim();
 
 // A small per-server-instance limit so one visitor cannot run up the AI bill.
@@ -37,8 +38,9 @@ export async function POST(request: Request) {
   };
   const fallback = () => NextResponse.json({ wishes: templateWishes(t, to, about), source: "templates" });
 
+  const apiKey = process.env.GEMINI_API_KEY;
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "local";
-  if (!process.env.ANTHROPIC_API_KEY || limited(ip)) return fallback();
+  if (!apiKey || limited(ip)) return fallback();
 
   const details = [
     `Occasion: ${occasion(t)}${t === "bday" && about.age ? ` (turning ${about.age})` : ""}`,
@@ -48,37 +50,32 @@ export async function POST(request: Request) {
     about.loves && `What they love: ${about.loves}`,
     about.does && `What they do: ${about.does}`,
     b.from && `Sender's name: ${clip(b.from, 40)}`,
-  ].filter(Boolean).join("\n");
+  ]
+    .filter(Boolean)
+    .join("\n");
 
   try {
-    const response = await client.beta.messages.create({
-      model: "claude-opus-5-5",
-      max_tokens: 16000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      output_config: {
-        effort: "low",
-        format: {
-          type: "json_schema",
-          schema: {
-            type: "object",
-            properties: { wishes: { type: "array", items: { type: "string" } } },
-            required: ["wishes"],
-            additionalProperties: false,
-          },
+    const ai = new GoogleGenAI({ apiKey });
+    const response = await ai.models.generateContent({
+      model: MODEL,
+      contents: `<details>\n${details}\n</details>\n\nWrite five messages.`,
+      config: {
+        systemInstruction: SYSTEM,
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: { wishes: { type: Type.ARRAY, items: { type: Type.STRING } } },
+          required: ["wishes"],
         },
       },
-      system: SYSTEM,
-      messages: [{ role: "user", content: `<details>\n${details}\n</details>\n\nWrite five messages.` }],
     });
-    if (response.stop_reason === "refusal") return fallback();
-    const text = response.content.find((c) => c.type === "text");
-    const wishes = text?.type === "text" ? (JSON.parse(text.text).wishes as unknown[]) : [];
+    const text = response.text;
+    if (!text) return fallback(); // blocked by safety filters or empty
+    const wishes = (JSON.parse(text).wishes ?? []) as unknown[];
     const clean = wishes.map((w) => clip(w, 400)).filter(Boolean).slice(0, 5);
     return clean.length ? NextResponse.json({ wishes: clean, source: "ai" }) : fallback();
   } catch (e) {
-    if (e instanceof Anthropic.RateLimitError) console.warn("Claude rate limited; using templates");
-    else if (e instanceof Anthropic.APIError) console.error(`Claude API error ${e.status}: ${e.message}`);
+    if (e instanceof ApiError) console.error(`Gemini API error ${e.status}: ${e.message}`);
     else console.error("Wish generator failed:", e);
     return fallback();
   }

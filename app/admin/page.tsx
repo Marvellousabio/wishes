@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { ReportGroup } from "@/lib/store";
+import { cdn } from "@/lib/wish";
 
 /** Private page for reviewing reported wishes. Needs the ADMIN_KEY set in Vercel. */
 export default function Admin() {
@@ -60,7 +61,7 @@ export default function Admin() {
                   <div className="admin-media">
                     {g.wish.media?.map((m) =>
                       m.kind === "image" ? (
-                        <img key={m.url} src={m.url} alt="" />
+                        <img key={m.url} src={cdn(m.url, "w_320")} alt="" />
                       ) : (
                         <video key={m.url} src={m.url} controls preload="metadata" />
                       ),

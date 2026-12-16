@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import { getWish } from "@/lib/store";
-import { newYear, occasion, occasionEmoji, styleOf } from "@/lib/wish";
+import { cdn, newYear, occasion, occasionEmoji, styleOf } from "@/lib/wish";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -30,7 +30,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
           <div key={i} style={{ position: "absolute", left: d.x, top: d.y, width: d.s, height: d.s, borderRadius: 99, background: st.dot }} />
         ))}
         {photo ? (
-          <img src={photo} width={220} height={220} style={{ borderRadius: 999, objectFit: "cover", border: `6px solid ${st.accent}` }} />
+          <img src={cdn(photo, "w_440,h_440,c_fill", "f_jpg")} width={220} height={220} style={{ borderRadius: 999, objectFit: "cover", border: `6px solid ${st.accent}` }} />
         ) : (
           <div style={{ fontSize: 110 }}>{w?.t === "bday" ? "🎂" : ny ? "🎆" : "🎁"}</div>
         )}

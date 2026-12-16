@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import { getWish } from "@/lib/store";
-import { greeting, newYear, styleOf } from "@/lib/wish";
+import { cdn, greeting, newYear, styleOf } from "@/lib/wish";
 
 const W = 1080;
 const H = 1920;
@@ -32,7 +32,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
         ))}
         <div style={{ fontSize: 56, opacity: 0.9 }}>{greeting(w, ny ? newYear() : null)}</div>
         {photo ? (
-          <img src={photo} width={560} height={560} style={{ marginTop: 40, borderRadius: 40, objectFit: "cover", border: `8px solid ${st.accent}` }} />
+          <img src={cdn(photo, "w_1120,h_1120,c_fill", "f_jpg")} width={560} height={560} style={{ marginTop: 40, borderRadius: 40, objectFit: "cover", border: `8px solid ${st.accent}` }} />
         ) : null}
         <div style={{ fontSize: nameSize, fontWeight: 700, color: st.accent, marginTop: 40 }}>{w.to}</div>
         <div style={{ fontSize: msgSize, lineHeight: 1.45, marginTop: 50 }}>{m}</div>

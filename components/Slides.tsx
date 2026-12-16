@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { greeting, type Wish } from "@/lib/wish";
+import { cdn, greeting, type Wish } from "@/lib/wish";
 
 type Props = { wish: Wish; year: number | null; sound: boolean; children: React.ReactNode };
 
@@ -67,7 +67,7 @@ export default function Slides({ wish, year, sound, children }: Props) {
       {m && (
         <div className="slide" key={i}>
           {m.kind === "image" ? (
-            <img className="slide-media" src={m.url} alt={m.caption || ""} />
+            <img className="slide-media" src={cdn(m.url, "w_1600")} alt={m.caption || ""} />
           ) : (
             <video
               ref={video}

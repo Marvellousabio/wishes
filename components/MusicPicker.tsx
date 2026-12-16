@@ -47,8 +47,8 @@ export default function MusicPicker({ theme, value, onChange }: Props) {
     onChange({ a: "custom", uploading: true });
     try {
       onChange({ a: "custom", audio: await uploadFile(file, name) });
-    } catch {
-      setError("Upload failed. Please try again.");
+    } catch (e) {
+      setError((e as Error).message || "Upload failed. Please try again.");
       onChange({ a: "0" });
     }
   }

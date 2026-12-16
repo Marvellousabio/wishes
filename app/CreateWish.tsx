@@ -1,7 +1,9 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { defaultTrack, play, TRACKS } from "@/lib/music";
 import { track } from "@vercel/analytics";
 import Fx from "@/components/Fx";
+import Ad from "@/components/Ad";
 import { encodeWish, occasion, pageStyle, seasonTheme, STYLES, SUGGESTIONS, type Theme } from "@/lib/wish";
 
 const isSuggestion = (m: string) => Object.values(SUGGESTIONS).flat().includes(m);
@@ -11,6 +13,20 @@ export default function CreateWish() {
   const [to, setTo] = useState("");
   const [from, setFrom] = useState("");
   const [style, setStyle] = useState(0);
+  const [music, setMusic] = useState("jb");
+  const [previewing, setPreviewing] = useState<string | null>(null);
+  const stopPreview = useRef<(() => void) | null>(null);
+  useEffect(() => () => stopPreview.current?.(), []);
+
+  function preview(id: string) {
+    stopPreview.current?.();
+    stopPreview.current = null;
+    if (previewing === id) return setPreviewing(null);
+    const tr = TRACKS.find((x) => x.id === id);
+    if (!tr) return setPreviewing(null);
+    stopPreview.current = play(tr);
+    setPreviewing(id);
+  }
   const [msg, setMsg] = useState(SUGGESTIONS.xmas[0]);
   const [link, setLink] = useState("");
   const [copied, setCopied] = useState(false);
@@ -18,6 +34,8 @@ export default function CreateWish() {
   function pick(t: Theme) {
     setTheme(t);
     setStyle(0);
+    // Follow the occasion unless the sender already chose something else.
+    setMusic((a) => (a === defaultTrack(t === "ny" ? "xmas" : "ny") ? defaultTrack(t) : a));
     setMsg((m) => (!m || isSuggestion(m) ? SUGGESTIONS[t][0] : m));
   }
 
@@ -36,8 +54,11 @@ export default function CreateWish() {
       document.getElementById("to")?.focus();
       return;
     }
-    setLink(`${location.origin}/w/${await encodeWish({ t: theme, to: to.trim(), from: from.trim(), m: msg.trim(), ...(style ? { s: style } : {}) })}`);
-    track("create", { theme, style });
+    setLink(`${location.origin}/w/${await encodeWish({ t: theme, to: to.trim(), from: from.trim(), m: msg.trim(), ...(style ? { s: style } : {}), ...(music !== defaultTrack(theme) ? { a: music } : {}) })}`);
+    track("create", { theme, style, music });
+    stopPreview.current?.();
+    stopPreview.current = null;
+    setPreviewing(null);
     setCopied(false);
     setTimeout(() => document.getElementById("share")?.scrollIntoView({ behavior: "smooth" }), 50);
   }
@@ -92,6 +113,23 @@ export default function CreateWish() {
             ))}
           </div>
 
+          <label>Music</label>
+          <div className="tracks">
+            {TRACKS.map((tr) => (
+              <div key={tr.id} className={`track ${music === tr.id ? "on" : ""}`}>
+                <button type="button" className="pick" onClick={() => setMusic(tr.id)}>
+                  {music === tr.id ? "✓ " : ""}{tr.name}
+                </button>
+                <button type="button" className="play" onClick={() => preview(tr.id)} aria-label={`Preview ${tr.name}`}>
+                  {previewing === tr.id ? "■" : "▶"}
+                </button>
+              </div>
+            ))}
+            <div className={`track ${music === "0" ? "on" : ""}`}>
+              <button type="button" className="pick" onClick={() => setMusic("0")}>{music === "0" ? "✓ " : ""}No music</button>
+            </div>
+          </div>
+
           <label htmlFor="to">Their name</label>
           <input id="to" maxLength={40} value={to} onChange={(e) => setTo(e.target.value)} placeholder="e.g. Mummy, Ada, Pastor John" />
 
@@ -124,8 +162,8 @@ export default function CreateWish() {
           </div>
         )}
 
-        <div className="ad">{/* AD SLOT: create page */}</div>
-        <footer>Made with love this season ❤️</footer>
+        <Ad slot={process.env.NEXT_PUBLIC_AD_SLOT_CREATE} />
+        <footer>Made with love this season ❤️ · <a href="/privacy">Privacy</a></footer>
       </main>
     </div>
   );

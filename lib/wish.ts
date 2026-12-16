@@ -1,6 +1,7 @@
 export type Theme = "xmas" | "ny";
 /** s = colour style index (0–2); left out of the link when 0 to keep it short. */
-export type Wish = { t: Theme; to: string; from: string; m: string; s?: number };
+/** a = music track id ("0" = none); left out when it is the occasion's default. */
+export type Wish = { t: Theme; to: string; from: string; m: string; s?: number; a?: string };
 
 export type Style = { name: string; top: string; bottom: string; accent: string; dot: string };
 /** One palette list, used by the pages, the preview image and the Status card. */
@@ -67,6 +68,7 @@ export async function decodeWish(id: string): Promise<Wish | null> {
       from: String(w.from ?? "").slice(0, 40),
       m: String(w.m ?? "").slice(0, 400),
       s: [1, 2].includes(w.s) ? w.s : 0,
+      a: typeof w.a === "string" && /^[a-z0-9]{1,3}$/.test(w.a) ? w.a : undefined,
     };
   } catch {
     return null;

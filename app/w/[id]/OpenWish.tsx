@@ -1,29 +1,13 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { play, trackOf } from "@/lib/music";
 import Link from "next/link";
 import { track } from "@vercel/analytics";
 import Fx from "@/components/Fx";
+import Ad from "@/components/Ad";
 import { newYear, nyMidnight, pageStyle, styleOf, type Wish } from "@/lib/wish";
 
 type Stage = "closed" | "shaking" | "bursting" | "open";
-
-/** A short bell-like chime, only played if the visitor turned sound on. */
-function chime() {
-  const ac = new AudioContext();
-  [784, 988, 1319].forEach((f, i) => {
-    const o = ac.createOscillator();
-    const g = ac.createGain();
-    o.type = "sine";
-    o.frequency.value = f;
-    const t = ac.currentTime + i * 0.12;
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.18, t + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 1.2);
-    o.connect(g).connect(ac.destination);
-    o.start(t);
-    o.stop(t + 1.3);
-  });
-}
 
 /** Counts down to midnight in the viewer's time zone, then celebrates. */
 function Countdown({ onMidnight }: { onMidnight: () => void }) {
@@ -65,31 +49,41 @@ function Countdown({ onMidnight }: { onMidnight: () => void }) {
 
 export default function OpenWish({ wish }: { wish: Wish }) {
   const [stage, setStage] = useState<Stage>("closed");
-  const [sound, setSound] = useState(false);
+  const music = trackOf(wish.a, wish.t);
+  const [sound, setSound] = useState(true);
+  const stopRef = useRef<(() => void) | null>(null);
   const open = stage === "open";
   const [midnight, setMidnight] = useState(false);
   const [year, setYear] = useState<number | null>(null);
   useEffect(() => setYear(newYear()), []);
   const celebrate = useCallback(() => setMidnight(true), []);
 
+  // Music plays by default; a visitor who muted it once stays muted.
   useEffect(() => {
-    setSound(localStorage.getItem("wish-sound") === "on");
+    setSound(localStorage.getItem("wish-sound") !== "off");
+    return () => stopRef.current?.();
   }, []);
+  const startMusic = () => {
+    if (music && !stopRef.current) stopRef.current = play(music);
+  };
   const toggleSound = () => {
-    setSound((s) => {
-      localStorage.setItem("wish-sound", s ? "off" : "on");
-      return !s;
-    });
+    const on = !sound;
+    setSound(on);
+    localStorage.setItem("wish-sound", on ? "on" : "off");
+    if (on && stage !== "closed") startMusic();
+    if (!on) {
+      stopRef.current?.();
+      stopRef.current = null;
+    }
   };
 
   function unwrap() {
     if (stage !== "closed") return;
-    track("open", { theme: wish.t });
+    track("open", { theme: wish.t, music: music?.id ?? "none" });
+    // Start inside the tap itself: phones only allow sound that a tap starts.
+    if (sound) startMusic();
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const reveal = () => {
-      setStage("open");
-      if (sound) chime();
-    };
+    const reveal = () => setStage("open");
     if (reduce) return reveal();
     setStage("shaking");
     setTimeout(() => setStage("bursting"), 450);
@@ -108,9 +102,11 @@ export default function OpenWish({ wish }: { wish: Wish }) {
   return (
     <div style={pageStyle(wish)}>
       <Fx theme={wish.t} color={styleOf(wish).dot} intense={open} finale={midnight} />
-      <button className="sound" onClick={toggleSound} aria-label={sound ? "Turn sound off" : "Turn sound on"}>
-        {sound ? "🔊" : "🔇"}
-      </button>
+      {music && (
+        <button className="sound" onClick={toggleSound} aria-label={sound ? "Turn music off" : "Turn music on"}>
+          {sound ? "🔊" : "🔇"}
+        </button>
+      )}
       <main>
         {!open ? (
           <>
@@ -139,7 +135,9 @@ export default function OpenWish({ wish }: { wish: Wish }) {
             <button className="btn ghost" onClick={share}>Share this with someone</button>
           </>
         )}
-        <footer>Made with love this season ❤️</footer>
+        {/* Only after the card is opened, so the ad never gets in the way of the surprise. */}
+        {open && <Ad slot={process.env.NEXT_PUBLIC_AD_SLOT_WISH} />}
+        <footer>Made with love this season ❤️ · <a href="/privacy">Privacy</a></footer>
       </main>
     </div>
   );

@@ -24,7 +24,8 @@ export type Job = {
 export const MAX_EMAILS = 20;
 const HOP_MS = 6 * 24 * 3600 * 1000;
 
-const qstash = () => new Client({ token: process.env.QSTASH_TOKEN! });
+// QSTASH_URL is only needed if Upstash shows one for your region.
+const qstash = () => new Client({ token: process.env.QSTASH_TOKEN!, ...(process.env.QSTASH_URL ? { baseUrl: process.env.QSTASH_URL } : {}) });
 export const scheduleReady = () => !!process.env.QSTASH_TOKEN;
 export const pushReady = () => !!(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY);
 export const emailReady = () => !!(process.env.RESEND_API_KEY && process.env.RESEND_FROM);

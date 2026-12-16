@@ -4,6 +4,7 @@ import { track } from "@vercel/analytics";
 import Fx from "@/components/Fx";
 import Ad from "@/components/Ad";
 import WishWriter from "@/components/WishWriter";
+import Scheduler from "@/components/Scheduler";
 import MediaPicker, { type MediaItem } from "@/components/MediaPicker";
 import MusicPicker, { type MusicChoice } from "@/components/MusicPicker";
 import { defaultTrack } from "@/lib/music";
@@ -235,6 +236,7 @@ export default function CreateWish() {
             </a>
             <button className="btn ghost" onClick={copy}>{copied ? "Copied ✓" : "Copy link"}</button>
             <a className="btn ghost" href={link} target="_blank" rel="noopener">Preview</a>
+            <Scheduler key={link} theme={theme} link={link} wa={waText} to={to.trim()} from={from.trim()} />
           </div>
         )}
 

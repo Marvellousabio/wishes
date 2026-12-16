@@ -135,3 +135,11 @@ footer { text-align: center; font-size: .75rem; opacity: .5; margin-top: 30px; }
 .admin-media { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
 .admin-media img, .admin-media video { width: 160px; height: 160px; object-fit: cover; border-radius: 8px; background: #000; }
 .admin .row .btn { flex: 1; }
+
+/* ---- Scheduling ---- */
+.scheduler { margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.15); }
+.scheduler input[type="datetime-local"] { margin-top: 4px; color-scheme: dark; }
+.scheduler textarea { min-height: 70px; margin-top: 4px; }
+.scheduled { margin-top: 14px; }
+.scheduled-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; margin-top: 6px; border-radius: 10px; background: rgba(0,0,0,.3); font-size: .85rem; }
+.scheduled-row button { background: none; border: 1px solid rgba(255,255,255,.3); color: var(--ink); border-radius: 8px; padding: 4px 10px; cursor: pointer; }

@@ -154,3 +154,11 @@ export async function restoreWish(id: string) {
   await setHidden(id, false);
   await clearReports(id);
 }
+
+/** Scheduled sends that were cancelled; the fire handler checks this before sending. */
+const cancelFile = (sid: string) => `cancelled/${sid}.json`;
+export const markCancelled = (sid: string) => writeJson(cancelFile(sid), { at: new Date().toISOString() });
+export async function isCancelled(sid: string) {
+  const res = await fetch(rawUrl(cancelFile(sid)), { cache: "no-store" });
+  return res.ok;
+}

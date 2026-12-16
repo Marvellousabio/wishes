@@ -10,8 +10,15 @@ export default function Privacy() {
         <p>Last updated: December 2026</p>
         <h2>Your wishes</h2>
         <p>
-          We don&apos;t store the wishes you write. The names and message are packed into the link itself, so only
-          people who have the link can read the wish.
+          A wish with only text is not stored: the names and message are packed into the link itself. A wish with
+          photos, videos, a song or a voice message is stored on our hosting provider (Vercel) so the link can show it.
+          Anyone who has the link can open it, so only share it with people you trust, and only upload things you have
+          the right to share.
+        </p>
+        <h2>&ldquo;Write it for me&rdquo;</h2>
+        <p>
+          If you use this, the details you type about the person are sent to Anthropic&apos;s Claude AI to write
+          suggestions. We don&apos;t keep them.
         </p>
         <h2>Analytics</h2>
         <p>We count visits and button taps with Vercel Analytics, which does not use cookies or identify you.</p>

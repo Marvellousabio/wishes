@@ -4,7 +4,7 @@ import type { Theme } from "@/lib/wish";
 
 type P = { x: number; y: number; r?: number; s?: number; vx?: number; vy?: number; l?: number; h?: number };
 
-/** Falling snow for Christmas, fireworks for New Year. `intense` speeds it up once the gift is opened. */
+/** Falling snow for Christmas, fireworks for New Year, confetti for birthdays. `intense` speeds it up once the gift is opened. */
 export default function Fx({ theme, color = "#ffffff", intense = false, finale = false }: { theme: Theme; color?: string; intense?: boolean; finale?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const intenseRef = useRef(intense);
@@ -30,6 +30,9 @@ export default function Fx({ theme, color = "#ffffff", intense = false, finale =
     addEventListener("resize", size);
 
     let parts: P[] = [];
+    if (theme === "bday")
+      for (let i = 0; i < 80; i++)
+        parts.push({ x: Math.random() * cv.width, y: Math.random() * cv.height, r: 4 + Math.random() * 5, s: 1 + Math.random() * 2, h: Math.random() * 360, l: Math.random() * 6.28 });
     if (theme === "xmas")
       for (let i = 0; i < 90; i++)
         parts.push({ x: Math.random() * cv.width, y: Math.random() * cv.height, r: 1 + Math.random() * 3, s: 0.5 + Math.random() * 1.5 });
@@ -37,7 +40,24 @@ export default function Fx({ theme, color = "#ffffff", intense = false, finale =
     let raf = 0;
     const loop = () => {
       cx.clearRect(0, 0, cv.width, cv.height);
-      if (theme === "xmas") {
+      if (theme === "bday") {
+        cx.globalAlpha = 0.9;
+        for (const p of parts) {
+          p.y += p.s! * (intenseRef.current ? 1.8 : 1);
+          p.x += Math.sin(p.y / 50 + p.h!) * 0.8;
+          p.l! += 0.05;
+          if (p.y > cv.height) {
+            p.y = -10;
+            p.x = Math.random() * cv.width;
+          }
+          cx.save();
+          cx.translate(p.x, p.y);
+          cx.rotate(p.l!);
+          cx.fillStyle = `hsl(${p.h},90%,65%)`;
+          cx.fillRect(-p.r! / 2, -p.r! / 4, p.r!, p.r! / 2);
+          cx.restore();
+        }
+      } else if (theme === "xmas") {
         cx.fillStyle = color;
         cx.globalAlpha = 0.85;
         for (const p of parts) {

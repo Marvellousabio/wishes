@@ -5,11 +5,29 @@ import type { Theme } from "./wish";
  * so there are no audio files to host and no licensing to worry about.
  * Notes are "NAME:beats", e.g. "E4:1 G4:.5".
  */
-export type Track = { id: string; name: string; bpm: number; notes: string };
+/** themes: the occasions this tune is offered for. */
+export type Track = { id: string; name: string; bpm: number; notes: string; themes: Theme[] };
+
+const HB =
+  "G4:.75 G4:.25 A4:1 G4:1 C5:1 B4:2 G4:.75 G4:.25 A4:1 G4:1 D5:1 C5:2 " +
+  "G4:.75 G4:.25 G5:1 E5:1 C5:1 B4:1 A4:2 F5:.75 F5:.25 E5:1 C5:1 D5:1 C5:3";
 
 export const TRACKS: Track[] = [
+  { id: "hb", name: "Happy Birthday", themes: ["bday"], bpm: 110, notes: HB },
+  { id: "hbu", name: "Happy Birthday (upbeat)", themes: ["bday"], bpm: 175, notes: HB },
+  {
+    // An original tune written for this site.
+    id: "pb",
+    name: "Party Bells",
+    themes: ["bday", "ny"],
+    bpm: 140,
+    notes:
+      "C5:.5 E5:.5 G5:1 E5:.5 G5:.5 C6:2 A5:.5 G5:.5 E5:1 C5:.5 D5:.5 E5:2 " +
+      "F5:.5 E5:.5 D5:1 G4:.5 B4:.5 D5:1 C5:.5 E5:.5 G5:.5 E5:.5 C5:2",
+  },
   {
     id: "jb",
+    themes: ["xmas"],
     name: "Jingle Bells",
     bpm: 150,
     notes:
@@ -19,6 +37,7 @@ export const TRACKS: Track[] = [
   },
   {
     id: "ww",
+    themes: ["xmas"],
     name: "We Wish You a Merry Christmas",
     bpm: 140,
     notes:
@@ -27,6 +46,7 @@ export const TRACKS: Track[] = [
   },
   {
     id: "sn",
+    themes: ["xmas"],
     name: "Silent Night",
     bpm: 150,
     notes:
@@ -36,6 +56,7 @@ export const TRACKS: Track[] = [
   },
   {
     id: "dh",
+    themes: ["xmas"],
     name: "Deck the Halls",
     bpm: 160,
     notes:
@@ -44,6 +65,7 @@ export const TRACKS: Track[] = [
   },
   {
     id: "al",
+    themes: ["ny"],
     name: "Auld Lang Syne",
     bpm: 100,
     notes:
@@ -52,8 +74,9 @@ export const TRACKS: Track[] = [
   },
 ];
 
-/** Used when the sender didn't choose: a carol for Christmas, Auld Lang Syne for New Year. */
-export const defaultTrack = (t: Theme) => (t === "ny" ? "al" : "jb");
+/** Used when the sender didn't choose: a carol for Christmas, Auld Lang Syne for New Year, Happy Birthday for birthdays. */
+export const defaultTrack = (t: Theme) => ({ xmas: "jb", ny: "al", bday: "hb" })[t];
+export const tracksFor = (t: Theme) => TRACKS.filter((x) => x.themes.includes(t));
 
 /** "0" means no music. */
 export const trackOf = (id: string | undefined, t: Theme) =>

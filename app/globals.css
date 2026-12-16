@@ -66,3 +66,58 @@ footer a { color: inherit; }
 .prose p { line-height: 1.6; opacity: .9; margin-top: 6px; }
 .prose a { color: var(--gold); }
 footer { text-align: center; font-size: .75rem; opacity: .5; margin-top: 30px; }
+
+/* ---- Create page: birthday, writer, media, audio ---- */
+.themes button { font-size: .92rem; padding: 12px 6px; }
+.row { display: flex; gap: 10px; align-items: flex-end; }
+.btn:disabled { opacity: .6; cursor: wait; }
+.btn.small { margin-top: 0; padding: 10px; font-size: .85rem; font-weight: 600; }
+.btn.rec { border-color: #ff5d5d; color: #ff8a8a; animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .55; } }
+.hint { font-size: .78rem; opacity: .7; margin-top: 6px; }
+.error { font-size: .85rem; color: #ff9b9b; margin-top: 8px; }
+
+.writer-open { margin: 0 0 10px; padding: 11px; font-size: .95rem; }
+.writer { border: 1px dashed rgba(255,255,255,.3); border-radius: 12px; padding: 12px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
+.writer-title { font-size: .9rem; color: var(--gold); }
+.writer .btn { margin-top: 4px; }
+.options { display: flex; flex-direction: column; gap: 8px; }
+.option { text-align: left; padding: 12px; border-radius: 10px; border: 2px solid transparent; background: rgba(0,0,0,.35); color: var(--ink); font: inherit; font-size: .92rem; line-height: 1.45; cursor: pointer; }
+.option.on { border-color: var(--gold); }
+
+.media { display: flex; flex-direction: column; gap: 8px; }
+.media-item { display: flex; gap: 10px; padding: 8px; border-radius: 12px; background: rgba(0,0,0,.3); }
+.thumb { position: relative; width: 72px; height: 72px; flex: none; border-radius: 8px; overflow: hidden; background: #000; }
+.thumb img, .thumb video { width: 100%; height: 100%; object-fit: cover; }
+.pct { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0,0,0,.55); font-weight: 700; font-size: .85rem; }
+.media-body { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.media-body input { padding: 8px 10px; font-size: .9rem; }
+.media-actions { display: flex; gap: 6px; }
+.media-actions button { flex: 1; padding: 6px; border-radius: 8px; border: 1px solid rgba(255,255,255,.2); background: none; color: var(--ink); cursor: pointer; }
+.media-actions button:disabled { opacity: .3; }
+.add-media { display: block; text-align: center; padding: 16px; border-radius: 12px; border: 2px dashed rgba(255,255,255,.3); cursor: pointer; font-size: .95rem; }
+.audio-actions { display: flex; gap: 8px; margin-top: 4px; }
+.audio-actions > * { flex: 1; text-align: center; }
+.track span.pick { flex: 1; padding: 11px 12px; opacity: .8; }
+
+/* ---- Opened wish: slides ---- */
+.sound { z-index: 20; }
+.slides { position: fixed; inset: 0; z-index: 10; background: inherit; display: flex; flex-direction: column; background: radial-gradient(circle at 50% 0%, rgba(255,255,255,.08), rgba(0,0,0,.92) 75%); user-select: none; }
+.bars { display: flex; gap: 4px; padding: 12px 60px 0 12px; }
+.bars span { flex: 1; height: 3px; border-radius: 3px; background: rgba(255,255,255,.3); overflow: hidden; }
+.bars span.done i { width: 100%; }
+.bars i { display: block; height: 100%; width: 0; background: #fff; }
+.bars span.now i { width: 100%; animation: fill linear both; }
+@keyframes fill { from { width: 0; } }
+.slide { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; min-height: 0; }
+.slide.center { text-align: center; max-width: 520px; margin: 0 auto; width: 100%; }
+.slide.scroll { justify-content: flex-start; overflow-y: auto; padding-top: 40px; }
+.slide-media { max-width: 100%; max-height: 78vh; border-radius: 14px; object-fit: contain; box-shadow: 0 10px 40px rgba(0,0,0,.5); animation: pop .6s ease both; }
+.caption { margin-top: 14px; text-align: center; font-size: 1.1rem; max-width: 520px; line-height: 1.5; }
+.slide-actions { width: 100%; }
+
+/* ---- Opened wish: story ---- */
+.story header { text-align: center; }
+.story figure { margin: 22px 0; }
+.story figure img, .story figure video { width: 100%; border-radius: 14px; display: block; background: #000; }
+.story figcaption { margin-top: 8px; text-align: center; opacity: .85; font-style: italic; }

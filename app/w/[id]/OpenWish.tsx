@@ -2,10 +2,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { play, trackOf } from "@/lib/music";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import Slides from "@/components/Slides";
+import Story from "@/components/Story";
 import { track } from "@vercel/analytics";
 import Fx from "@/components/Fx";
 import Ad from "@/components/Ad";
-import { newYear, nyMidnight, pageStyle, styleOf, type Wish } from "@/lib/wish";
+import { greeting, newYear, nyMidnight, pageStyle, styleOf, type Wish } from "@/lib/wish";
 
 type Stage = "closed" | "shaking" | "bursting" | "open";
 
@@ -48,6 +51,7 @@ function Countdown({ onMidnight }: { onMidnight: () => void }) {
 }
 
 export default function OpenWish({ wish }: { wish: Wish }) {
+  const pathname = usePathname();
   const [stage, setStage] = useState<Stage>("closed");
   const music = trackOf(wish.a, wish.t);
   const [sound, setSound] = useState(true);
@@ -63,8 +67,16 @@ export default function OpenWish({ wish }: { wish: Wish }) {
     setSound(localStorage.getItem("wish-sound") !== "off");
     return () => stopRef.current?.();
   }, []);
+  // The sender's own song or voice message wins over the library tune.
+  const hasSound = !!wish.audio || !!music;
   const startMusic = () => {
-    if (music && !stopRef.current) stopRef.current = play(music);
+    if (stopRef.current) return;
+    if (wish.audio) {
+      const el = new Audio(wish.audio);
+      el.loop = true;
+      el.play().catch(() => {});
+      stopRef.current = () => el.pause();
+    } else if (music) stopRef.current = play(music);
   };
   const toggleSound = () => {
     const on = !sound;
@@ -79,7 +91,7 @@ export default function OpenWish({ wish }: { wish: Wish }) {
 
   function unwrap() {
     if (stage !== "closed") return;
-    track("open", { theme: wish.t, music: music?.id ?? "none" });
+    track("open", { theme: wish.t, music: wish.audio ? "custom" : (music?.id ?? "none"), view: wish.media?.length ? (wish.view ?? "slides") : "card" });
     // Start inside the tap itself: phones only allow sound that a tap starts.
     if (sound) startMusic();
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -94,15 +106,29 @@ export default function OpenWish({ wish }: { wish: Wish }) {
   const share = () => {
     track("share_site");
     window.open(
-      `https://wa.me/?text=${encodeURIComponent(`Send a beautiful personal holiday wish for free 👉 ${location.origin}`)}`,
+      `https://wa.me/?text=${encodeURIComponent(`Send a beautiful personal wish with photos and music, free 👉 ${location.origin}`)}`,
       "_blank",
     );
   };
 
+  const actions = (
+    <>
+      <Link className="btn primary" href={wish.from ? back : "/"} onClick={() => track("send_back")}>
+        💌 Send a wish back{wish.from ? ` to ${wish.from}` : ""}
+      </Link>
+      <a className="btn ghost" href={`${pathname}/card`} download="wish.png" onClick={() => track("download_card")}>
+        Save this card
+      </a>
+      <button className="btn ghost" onClick={share}>Share this with someone</button>
+    </>
+  );
+  const head = wish.t === "ny" && midnight ? `🎆 Happy ${year}! 🎆` : greeting(wish, year);
+  const hasMedia = !!wish.media?.length;
+
   return (
     <div style={pageStyle(wish)}>
       <Fx theme={wish.t} color={styleOf(wish).dot} intense={open} finale={midnight} />
-      {music && (
+      {hasSound && (
         <button className="sound" onClick={toggleSound} aria-label={sound ? "Turn music off" : "Turn music on"}>
           {sound ? "🔊" : "🔇"}
         </button>
@@ -115,29 +141,27 @@ export default function OpenWish({ wish }: { wish: Wish }) {
               onClick={unwrap}
               aria-label="Open your wish"
             >
-              {wish.t === "ny" ? "🎁" : "🎁"}
+              {wish.t === "bday" ? "🎂" : "🎁"}
             </button>
-            <p className="sub">{wish.to}, tap the gift to open your wish</p>
+            <p className="sub">{wish.to}, tap to open your wish</p>
           </>
+        ) : hasMedia && wish.view !== "blog" ? (
+          <Slides wish={wish} year={year} sound={sound && hasSound}>{actions}</Slides>
+        ) : hasMedia ? (
+          <Story wish={wish} year={year} sound={sound && hasSound}>{actions}</Story>
         ) : (
           <>
-            <p className="sub greet">{wish.t === "ny" ? (midnight ? `🎆 Happy ${year}! 🎆` : `🎆 Happy New Year${year ? ` ${year}` : ""} 🎆`) : "🎄 Merry Christmas 🎄"}</p>
+            <p className="sub greet">{head}</p>
             {wish.t === "ny" && !midnight && <Countdown onMidnight={celebrate} />}
             <div className="to reveal">{wish.to}</div>
             <div className="msg reveal">{wish.m}</div>
             {wish.from && <div className="from reveal">with love, {wish.from}</div>}
-            <Link className="btn primary" href={wish.from ? back : "/"} onClick={() => track("send_back")}>
-              💌 Send a wish back{wish.from ? ` to ${wish.from}` : ""}
-            </Link>
-            <a className="btn ghost" href={`${location.pathname}/card`} download="wish.png" onClick={() => track("download_card")}>
-              Save this card
-            </a>
-            <button className="btn ghost" onClick={share}>Share this with someone</button>
+            {actions}
           </>
         )}
         {/* Only after the card is opened, so the ad never gets in the way of the surprise. */}
         {open && <Ad slot={process.env.NEXT_PUBLIC_AD_SLOT_WISH} />}
-        <footer>Made with love this season ❤️ · <a href="/privacy">Privacy</a></footer>
+        <footer>Made with love ❤️ · <a href="/privacy">Privacy</a></footer>
       </main>
     </div>
   );

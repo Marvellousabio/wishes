@@ -1,16 +1,18 @@
 import { ImageResponse } from "next/og";
-import { decodeWish, newYear, occasion, styleOf } from "@/lib/wish";
+import { getWish } from "@/lib/store";
+import { newYear, occasion, occasionEmoji, styleOf } from "@/lib/wish";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "A special holiday wish";
+export const alt = "A special wish";
 
 const dots = Array.from({ length: 60 }, (_, i) => ({ x: (i * 397) % 1200, y: (i * 233) % 630, s: 3 + (i % 5) }));
 
 /** The WhatsApp preview for each wish shows the recipient's name. */
 export default async function Image({ params }: { params: Promise<{ id: string }> }) {
-  const w = await decodeWish((await params).id);
+  const w = await getWish((await params).id);
   const ny = w?.t === "ny";
+  const photo = w?.media?.find((m) => m.kind === "image")?.url;
   const st = styleOf(w ?? { t: "xmas" });
   // Shrink long names so they stay on one or two lines.
   const n = w?.to.length ?? 0;
@@ -27,7 +29,11 @@ export default async function Image({ params }: { params: Promise<{ id: string }
         {dots.map((d, i) => (
           <div key={i} style={{ position: "absolute", left: d.x, top: d.y, width: d.s, height: d.s, borderRadius: 99, background: st.dot }} />
         ))}
-        <div style={{ fontSize: 110 }}>{ny ? "🎆" : "🎁"}</div>
+        {photo ? (
+          <img src={photo} width={220} height={220} style={{ borderRadius: 999, objectFit: "cover", border: `6px solid ${st.accent}` }} />
+        ) : (
+          <div style={{ fontSize: 110 }}>{w?.t === "bday" ? "🎂" : ny ? "🎆" : "🎁"}</div>
+        )}
         <div style={{ fontSize: nameSize, fontWeight: 700, color: st.accent, marginTop: 10, maxWidth: 1080, textAlign: "center" }}>{w ? w.to : "A special wish"}</div>
         <div style={{ fontSize: 44, marginTop: 14 }}>
           {w ? `you have a ${occasion(w.t)} wish${fromName ? ` from ${fromName}` : ""}` : "is waiting for you"}

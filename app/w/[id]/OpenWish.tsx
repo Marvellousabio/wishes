@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Slides from "@/components/Slides";
 import Story from "@/components/Story";
+import ReportButton from "@/components/ReportButton";
 import { track } from "@vercel/analytics";
 import Fx from "@/components/Fx";
 import Ad from "@/components/Ad";
@@ -120,6 +121,8 @@ export default function OpenWish({ wish }: { wish: Wish }) {
         Save this card
       </a>
       <button className="btn ghost" onClick={share}>Share this with someone</button>
+      {/* Only stored wishes (with uploads) can be reported and taken down. */}
+      {(wish.media?.length || wish.audio) && <ReportButton />}
     </>
   );
   const head = wish.t === "ny" && midnight ? `🎆 Happy ${year}! 🎆` : greeting(wish, year);

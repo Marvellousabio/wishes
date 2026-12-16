@@ -121,3 +121,17 @@ footer { text-align: center; font-size: .75rem; opacity: .5; margin-top: 30px; }
 .story figure { margin: 22px 0; }
 .story figure img, .story figure video { width: 100%; border-radius: 14px; display: block; background: #000; }
 .story figcaption { margin-top: 8px; text-align: center; opacity: .85; font-style: italic; }
+
+/* ---- Reports & admin ---- */
+.report-link { display: block; margin: 18px auto 0; background: none; border: 0; color: inherit; opacity: .55; font: inherit; font-size: .8rem; cursor: pointer; text-decoration: underline; }
+.report-modal { position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,.7); display: grid; place-items: center; padding: 20px; }
+.report-modal .card { width: 100%; max-width: 420px; background: #1a1420; text-align: left; }
+.radio { display: flex; gap: 8px; align-items: center; font-size: .95rem; margin: 8px 0; opacity: 1; }
+.radio input { width: auto; }
+.report-modal textarea { margin-top: 8px; min-height: 70px; }
+.danger { background: #c0392b; color: #fff; }
+.tag { margin-left: 8px; padding: 2px 8px; border-radius: 99px; background: rgba(255,255,255,.15); font-size: .75rem; }
+.admin { max-width: 760px; }
+.admin-media { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.admin-media img, .admin-media video { width: 160px; height: 160px; object-fit: cover; border-radius: 8px; background: #000; }
+.admin .row .btn { flex: 1; }
